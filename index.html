@@ -52,6 +52,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 <button class="btn chip" data-k="7">7</button><button class="btn chip" data-k="8">8</button><button class="btn chip" data-k="9">9</button>
 <button class="btn chip" data-k="0">0</button><button class="btn chip" data-k="back">⌫</button><button class="btn chip" data-k="clear">مسح</button>
 </div>
+<p class="muted">المصاريف الثابتة، ضغط مرة وحدة باش تتسجل كاملة:</p><div class="cats" id="fixed"></div>
 <p class="muted" id="pickLbl">اختار الصنف باش يتسجل:</p>
 <div class="cats" id="cats"></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="undo">تراجع على آخر تسجيل</button></div>
@@ -119,6 +120,10 @@ function render(){
    let c=S.cats.find(x=>x[0]==n),s=spent(n),over=c[1]>0&&s>c[1];
    return '<button class="cat'+(over?" over":"")+'" data-cat="'+n+'">'+n+'<b>تصرف '+fmt(s)+' / بقى '+fmt(c[1]-s)+' درهم</b></button>'}).join("");
  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>add(b.dataset.cat));
+ $("fixed").innerHTML=S.cats.filter(c=>!c[2]&&c[1]>0).map(c=>{let left=c[1]-spent(c[0]);
+   return '<button class="cat" data-fixed="'+c[0]+'" '+(left<=0?'disabled style="opacity:.45"':'')+'>'+c[0]+'<b>'+(left>0?fmt(left)+' درهم':'تخلصات ✓')+'</b></button>'}).join("");
+ document.querySelectorAll("[data-fixed]").forEach(b=>b.onclick=()=>{let c=S.cats.find(x=>x[0]==b.dataset.fixed);let left=c[1]-spent(c[0]);if(left<=0)return;
+   S.tx.push({type:"exp",cat:c[0],amt:left,date:new Date().toISOString()});save();render();toast("تسجل: "+c[0]+" "+fmt(left)+" درهم")});
  $("catList").innerHTML=S.cats.map(c=>{let s=spent(c[0]),p=c[1]?Math.min(100,s/c[1]*100):0;
    return '<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>'+c[0]+'</span><span class="muted">'+fmt(s)+' / '+fmt(c[1])+' درهم</span></div><div class="bar"><i class="'+(s>c[1]&&c[1]>0?"over":"")+'" style="width:'+p+'%"></i></div></div>'}).join("");
  $("reserves").innerHTML=[["gap","احتياطي الفرق ديال 6 شهور"],["occ","احتياطي المصاريف مرة مرة"]].map(([k,l])=>{
