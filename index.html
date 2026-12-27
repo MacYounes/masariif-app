@@ -60,6 +60,17 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 </div>
 
 <div class="card">
+<div class="big">الرسم البياني: المصاريف والمداخيل</div>
+<div class="row" style="margin:10px 0">
+<button class="btn" data-days="7">7 أيام</button>
+<button class="btn on" data-days="14">14 يوم</button>
+<button class="btn" data-days="30">30 يوم</button>
+</div>
+<canvas id="chart" width="1000" height="560" style="width:100%;height:auto"></canvas>
+<div class="muted" id="chartNote"></div>
+</div>
+
+<div class="card">
 <div class="big">الاحتياطيات</div>
 <div id="reserves"></div>
 <label class="muted">زيد مبلغ للاحتياطي</label>
@@ -87,7 +98,7 @@ const DEF_CATS=[
 ["مصاريف أخرى",0,1]];
 const INC=["صالير DAHAB","الفريلانس","سحب Pexil Pack","دخل آخر"];
 let S=JSON.parse(localStorage.getItem("masariif-v1")||"null")||{cats:DEF_CATS,tx:[],res:{gap:{goal:26700,amt:0},occ:{goal:6000,amt:0}}};
-let mode="exp",amt="";
+let mode="exp",amt="",chartDays=14;
 const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString("fr-FR").replace(/,/g,".");
 function save(){localStorage.setItem("masariif-v1",JSON.stringify(S))}
 function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2200)}
@@ -127,6 +138,38 @@ function render(){
    let i=S.tx.indexOf(t);return "<tr><td>"+new Date(t.date).toLocaleDateString("fr-FR")+"</td><td>"+t.cat+"</td><td>"+(t.type=="inc"?"+":"−")+fmt(t.amt)+'</td><td><button class="del" data-del="'+i+'">✕</button></td></tr>'}).join("")+"</table>":'<p class="muted">ما كاين حتى تسجيل باقي.</p>';
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.tx.splice(+b.dataset.del,1);save();render()});
  $("budgetEdit").innerHTML=S.cats.map((c,i)=>'<label class="muted">'+c[0]+'</label><input inputmode="numeric" id="b'+i+'" value="'+c[1]+'">').join("");
+ drawChart();
+}
+
+function drawChart(){
+ document.querySelectorAll("[data-days]").forEach(b=>{b.className="btn"+(+b.dataset.days==chartDays?" on":"");b.onclick=()=>{chartDays=+b.dataset.days;render()}});
+ let days=[];for(let i=chartDays-1;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);
+  let key=d.toDateString();
+  let exp=S.tx.filter(t=>t.type=="exp"&&new Date(t.date).toDateString()==key).reduce((a,t)=>a+t.amt,0);
+  let inc=S.tx.filter(t=>t.type=="inc"&&new Date(t.date).toDateString()==key).reduce((a,t)=>a+t.amt,0);
+  days.push({d:d,exp:exp,inc:inc});}
+ let cv=$("chart");if(!cv)return;let x=cv.getContext("2d");x.clearRect(0,0,1000,560);
+ let max=Math.max(100,...days.map(v=>Math.max(v.exp,v.inc)));
+ let base=470,top=40,bw=920/chartDays;
+ x.strokeStyle="#274b5e";x.beginPath();x.moveTo(40,base);x.lineTo(980,base);x.stroke();
+ x.font="24px sans-serif";x.fillStyle="#9fb6c2";x.textAlign="left";x.fillText(fmt(max)+" درهم",40,30);
+ days.forEach((v,i)=>{let cx=50+i*bw;
+  let eh=(v.exp/max)*(base-top),ih=(v.inc/max)*(base-top);
+  x.fillStyle="#ff8a5f";x.fillRect(cx,base-eh,bw*0.36,eh);
+  x.fillStyle="#37d99a";x.fillRect(cx+bw*0.4,base-ih,bw*0.36,ih);
+  if(chartDays<=14||i%3==0){x.fillStyle="#9fb6c2";x.font="22px sans-serif";x.textAlign="center";
+   x.fillText(v.d.getDate()+"/"+(v.d.getMonth()+1),cx+bw*0.38,base+34);}});
+ // trend line on expenses (3-day moving average)
+ x.strokeStyle="#00aae5";x.lineWidth=4;x.beginPath();
+ days.forEach((v,i)=>{let s=days.slice(Math.max(0,i-2),i+1);let avg=s.reduce((a,t)=>a+t.exp,0)/s.length;
+  let px=50+i*bw+bw*0.18,py=base-(avg/max)*(base-top);i?x.lineTo(px,py):x.moveTo(px,py);});
+ x.stroke();x.lineWidth=1;
+ let totE=days.reduce((a,v)=>a+v.exp,0),totI=days.reduce((a,v)=>a+v.inc,0);
+ let half=Math.floor(chartDays/2);
+ let first=days.slice(0,half).reduce((a,v)=>a+v.exp,0)/Math.max(1,half);
+ let last=days.slice(-half).reduce((a,v)=>a+v.exp,0)/Math.max(1,half);
+ let trend=totE==0?"باقي ما تسجل حتى مصروف في هاد المدة.":(last<first?"المصاريف ديالك كتنقص: المعدل ولا "+fmt(last)+" درهم في النهار من بعد ما كان "+fmt(first)+" درهم. مزيان، كمل هكا.":(last>first?"المصاريف ديالك كتزاد: المعدل ولا "+fmt(last)+" درهم في النهار من بعد ما كان "+fmt(first)+" درهم.":"المصاريف ثابتة تقريباً: المعدل "+fmt(last)+" درهم في النهار."));
+ $("chartNote").innerHTML="البرتقالي: المصاريف • الأخضر: المداخيل • الخط الأزرق: اتجاه المصاريف<br>المجموع في "+chartDays+" يوم: مصاريف "+fmt(totE)+" درهم، مداخيل "+fmt(totI)+" درهم.<br>"+trend;
 }
 function add(cat){let v=+amt;if(!v&&mode=="exp"){let c=S.cats.find(x=>x[0]==cat);if(c&&!c[2])v=c[1]-spent(cat)}
  if(!v){toast("دخل المبلغ أولاً");return}
