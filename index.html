@@ -36,7 +36,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 <div class="lbl">صرفتي اليوم</div>
 <div class="num" id="todayLeft">–</div>
 <div class="sub" id="todayNote"></div>
-<div class="big" id="monthLeft"></div>
+
 </div>
 
 <div class="card">
@@ -109,7 +109,6 @@ function render(){
  $("todayNote").textContent="كل نهار كيبدا من 0، ونتا كتسجل شحال صرفتي.";
  let totB=S.cats.reduce((a,c)=>a+c[1],0), totS=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  let inc=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
- $("monthLeft").textContent="بقى في ميزانية الشهر: "+fmt(totB-totS)+" درهم";
  $("summary").textContent="الدخل هاد الشهر: "+fmt(inc)+" درهم • المصاريف: "+fmt(totS)+" درهم • الفرق: "+fmt(inc-totS)+" درهم";
  $("amount").textContent=amt?fmt(+amt):"0";
  $("modeExp").className="btn"+(mode=="exp"?" on":"");$("modeInc").className="btn"+(mode=="inc"?" on":"");
