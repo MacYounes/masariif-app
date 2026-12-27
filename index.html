@@ -35,7 +35,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 <div class="card hero">
 <div class="lbl">صرفتي اليوم</div>
 <div class="num" id="todayLeft">–</div>
-<div class="sub" id="todayNote"></div><div class="big" id="incomeLine" style="color:#37d99a"></div>
+
 
 </div>
 
@@ -44,7 +44,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 <button class="btn on" id="modeExp">مصروف</button>
 <button class="btn" id="modeInc">دخل</button>
 </div>
-<div id="amount">0</div>
+<div id="amount">0</div><div id="incomePanel" class="card" style="display:none;background:#0d2a24"></div>
 <div class="row" id="chips"></div>
 <div dir="ltr" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px"><button class="btn" data-k="1">1</button><button class="btn" data-k="2">2</button><button class="btn" data-k="3">3</button><button class="btn" data-k="4">4</button><button class="btn" data-k="5">5</button><button class="btn" data-k="6">6</button><button class="btn" data-k="7">7</button><button class="btn" data-k="8">8</button><button class="btn" data-k="9">9</button><button class="btn" data-k="back">⌫</button><button class="btn" data-k="0">0</button><button class="btn" data-k="clear">مسح</button></div>
 <p class="muted">المصاريف الثابتة، ضغط مرة وحدة باش تتسجل كاملة:</p><div class="cats" id="fixed"></div>
@@ -113,16 +113,18 @@ function render(){
  let daily=varBudget/days, todayVar=S.tx.filter(t=>t.type=="exp"&&sameDay(t.date)&&S.cats.find(c=>c[0]==t.cat&&c[2])).reduce((a,t)=>a+t.amt,0);
  let todayAll=S.tx.filter(t=>t.type=="exp"&&sameDay(t.date)).reduce((a,t)=>a+t.amt,0);
  $("todayLeft").innerHTML=fmt(todayAll)+' <small>درهم</small>';
- $("todayNote").textContent="كل نهار كيبدا من 0، ونتا كتسجل شحال صرفتي.";
- let incToday=S.tx.filter(t=>t.type=="inc"&&sameDay(t.date)).reduce((a,t)=>a+t.amt,0);
- let incMonth=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
- $("incomeLine").textContent="الدخل اليوم: "+fmt(incToday)+" درهم • دخل الشهر: "+fmt(incMonth)+" درهم";
  let totB=S.cats.reduce((a,c)=>a+c[1],0), totS=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  let inc=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  $("summary").textContent="الدخل هاد الشهر: "+fmt(inc)+" درهم • المصاريف: "+fmt(totS)+" درهم • الفرق: "+fmt(inc-totS)+" درهم";
  $("amount").textContent=amt?fmt(+amt):"0";
  $("modeExp").className="btn"+(mode=="exp"?" on":"");$("modeInc").className="btn"+(mode=="inc"?" on":"");
  $("pickLbl").textContent=mode=="exp"?"اختار الصنف باش يتسجل:":"اختار مصدر الدخل باش يتسجل:";
+ let ip=$("incomePanel");
+ if(mode=="inc"){let incs=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date));
+  ip.style.display="block";
+  ip.innerHTML='<div class="big" style="color:#37d99a">دخل الشهر: '+fmt(incs.reduce((a,t)=>a+t.amt,0))+' درهم</div>'
+   +(incs.length?incs.map(t=>'<div class="muted">'+t.cat+': '+fmt(t.amt)+' درهم • '+new Date(t.date).toLocaleDateString("fr-FR")+'</div>').join(""):'<div class="muted">باقي ما تسجل حتى دخل هاد الشهر.</div>');
+ }else ip.style.display="none";
  let names=mode=="exp"?S.cats.map(c=>c[0]):INC;
  $("cats").innerHTML=names.map(n=>{
    if(mode=="inc")return '<button class="cat" data-cat="'+n+'">'+n+'</button>';
