@@ -134,7 +134,8 @@ function render(){
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.tx.splice(+b.dataset.del,1);save();render()});
  $("budgetEdit").innerHTML=S.cats.map((c,i)=>'<label class="muted">'+c[0]+'</label><input inputmode="numeric" id="b'+i+'" value="'+c[1]+'">').join("");
 }
-function add(cat){let v=+amt;if(!v){toast("دخل المبلغ أولاً");return}
+function add(cat){let v=+amt;if(!v&&mode=="exp"){let c=S.cats.find(x=>x[0]==cat);if(c&&!c[2])v=c[1]-spent(cat)}
+ if(!v){toast("دخل المبلغ أولاً");return}
  S.tx.push({type:mode,cat:cat,amt:v,date:new Date().toISOString()});amt="";save();render();
  toast("تسجل: "+cat+" "+fmt(v)+" درهم");}
 $("chips").innerHTML=[10,20,30,50,100,200,500].map(v=>'<button class="btn chip" data-chip="'+v+'">'+v+'</button>').join("");
