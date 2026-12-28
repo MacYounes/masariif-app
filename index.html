@@ -114,8 +114,9 @@ function render(){
  let incMonth=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  $("heroLbl").textContent=mode=="inc"?"دخل الشهر":"صرفتي اليوم";
  $("todayLeft").innerHTML=fmt(mode=="inc"?incMonth:todayAll)+' <small>درهم</small>';
- $("todayLeft").style.color=todayAll>incMonth?"#ff5f5f":"#37d99a";
- let diff=incMonth-todayAll;
+ let monthAll=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
+ $("todayLeft").style.color=monthAll>incMonth?"#ff5f5f":"#37d99a";
+ let diff=incMonth-monthAll;
  $("diffLine").textContent=diff>=0?"باقي ليك من الدخل: "+fmt(diff)+" درهم":"فتي الدخل بـ: "+fmt(-diff)+" درهم";
  $("diffLine").style.color=diff>=0?"#37d99a":"#ff5f5f";
  let totB=S.cats.reduce((a,c)=>a+c[1],0), totS=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
