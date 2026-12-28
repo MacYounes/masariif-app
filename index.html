@@ -70,7 +70,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 </div>
 
 <div class="card">
-<div class="big">الكريدي</div>
+<details><summary style="font-size:1.25rem;font-weight:800;cursor:pointer">الكريدي</summary>
 <div id="credits"></div>
 <label class="muted">سجل خلاص من الكريدي</label>
 <input id="credAmt" inputmode="numeric" placeholder="المبلغ اللي خلصتي بالدرهم">
@@ -80,6 +80,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 <input id="credName" placeholder="الاسم">
 <input id="credNewAmt" inputmode="numeric" placeholder="المبلغ بالدرهم">
 <button class="btn" id="credAdd" style="width:100%">زيد الكريدي</button>
+</details>
 </div>
 
 <div class="card">
@@ -137,9 +138,11 @@ function render(){
  let totB=S.cats.reduce((a,c)=>a+c[1],0), totS=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  let inc=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  let credTot=S.credits.reduce((a,c)=>a+c[1],0);
- $("credits").innerHTML=S.credits.map(c=>'<div style="display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #1d3a52"><span>'+c[0]+'</span><b style="color:'+(c[1]>0?"#ff9a9a":"#37d99a")+'">'+(c[1]>0?fmt(c[1])+" درهم":"تخلص ✓")+'</b></div>').join("")
+ $("credits").innerHTML=S.credits.map((c,i)=>'<div style="padding:9px 2px;border-bottom:1px solid #1d3a52"><div style="display:flex;justify-content:space-between"><span>'+c[0]+'</span><b style="color:'+(c[1]>0?"#ff9a9a":"#37d99a")+'">'+(c[1]>0?fmt(c[1])+" درهم":"تخلص ✓")+'</b></div><div style="display:flex;gap:6px;margin-top:6px"><input id="credEdit'+i+'" inputmode="numeric" value="'+c[1]+'" style="flex:1;margin:0"><button class="btn" data-crededit="'+i+'">حفظ</button><button class="btn" data-creddel="'+i+'" style="color:#ff9a9a">مسح</button></div></div>').join("")
   +'<div style="display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #1d3a52" style="border-top:2px solid #2a4a66;margin-top:6px;padding-top:10px"><span><b>مجموع الكريدي</b></span><b style="color:#ff9a9a">'+fmt(credTot)+' درهم</b></div>';
  $("credWhich").innerHTML=S.credits.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join("");
+ document.querySelectorAll("[data-crededit]").forEach(b=>b.onclick=()=>{let i=+b.dataset.crededit,v=+$("credEdit"+i).value;if(isNaN(v)||v<0){toast("دخل مبلغ صحيح");return}S.credits[i][1]=v;save();render();toast("تبدل كريدي "+S.credits[i][0]+" إلى "+fmt(v)+" درهم")});
+document.querySelectorAll("[data-creddel]").forEach(b=>b.onclick=()=>{let i=+b.dataset.creddel;if(!confirm("تمسح كريدي "+S.credits[i][0]+"؟"))return;S.credits.splice(i,1);save();render();toast("تمسح الكريدي")});
  $("summary").textContent="الدخل هاد الشهر: "+fmt(inc)+" درهم • المصاريف: "+fmt(totS)+" درهم • الفرق: "+fmt(inc-totS)+" درهم";
  $("amount").textContent=amt?fmt(+amt):"0";
  $("modeExp").className="btn"+(mode=="exp"?" on":"");$("modeInc").className="btn"+(mode=="inc"?" on":"");
