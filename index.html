@@ -70,6 +70,19 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 </div>
 
 <div class="card">
+<div class="big">الكريدي</div>
+<div id="credits"></div>
+<label class="muted">سجل خلاص من الكريدي</label>
+<input id="credAmt" inputmode="numeric" placeholder="المبلغ اللي خلصتي بالدرهم">
+<select id="credWhich"></select>
+<button class="btn on" id="credPay" style="width:100%">نقص من الكريدي</button>
+<label class="muted" style="display:block;margin-top:14px">زيد كريدي جديد</label>
+<input id="credName" placeholder="الاسم">
+<input id="credNewAmt" inputmode="numeric" placeholder="المبلغ بالدرهم">
+<button class="btn" id="credAdd" style="width:100%">زيد الكريدي</button>
+</div>
+
+<div class="card">
 <div class="big">الاحتياطيات</div>
 <div id="reserves"></div>
 <label class="muted">زيد مبلغ للاحتياطي</label>
@@ -98,6 +111,7 @@ const DEF_CATS=[
 ["مصاريف أخرى",0,1]];
 const INC=["صالير DAHAB","الفريلانس","سحب Pexil Pack","دخل آخر"];
 let S=JSON.parse(localStorage.getItem("masariif-v1")||"null")||{cats:DEF_CATS,tx:[],res:{gap:{goal:26700,amt:0},occ:{goal:6000,amt:0}}};
+if(!S.credits)S.credits=[["غفران",8500],["عماد",6175],["فؤاد",500],["هشام",40000],["Every Design",4000]];
 let mode="exp",amt="",chartDays=14;
 const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString("fr-FR").replace(/,/g,".");
 function save(){localStorage.setItem("masariif-v1",JSON.stringify(S))}
@@ -122,6 +136,10 @@ function render(){
  $("monthLine").textContent="مجموع مصاريف الشهر: "+fmt(monthAll)+" درهم";
  let totB=S.cats.reduce((a,c)=>a+c[1],0), totS=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  let inc=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
+ let credTot=S.credits.reduce((a,c)=>a+c[1],0);
+ $("credits").innerHTML=S.credits.map(c=>'<div style="display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #1d3a52"><span>'+c[0]+'</span><b style="color:'+(c[1]>0?"#ff9a9a":"#37d99a")+'">'+(c[1]>0?fmt(c[1])+" درهم":"تخلص ✓")+'</b></div>').join("")
+  +'<div style="display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #1d3a52" style="border-top:2px solid #2a4a66;margin-top:6px;padding-top:10px"><span><b>مجموع الكريدي</b></span><b style="color:#ff9a9a">'+fmt(credTot)+' درهم</b></div>';
+ $("credWhich").innerHTML=S.credits.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join("");
  $("summary").textContent="الدخل هاد الشهر: "+fmt(inc)+" درهم • المصاريف: "+fmt(totS)+" درهم • الفرق: "+fmt(inc-totS)+" درهم";
  $("amount").textContent=amt?fmt(+amt):"0";
  $("modeExp").className="btn"+(mode=="exp"?" on":"");$("modeInc").className="btn"+(mode=="inc"?" on":"");
@@ -194,6 +212,8 @@ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{let k=b.dataset.
  if(k=="back")amt=amt.slice(0,-1);else if(k=="clear")amt="";else if(amt.length<7)amt+=k;render()});
 $("modeExp").onclick=()=>{mode="exp";render()};$("modeInc").onclick=()=>{mode="inc";render()};
 $("undo").onclick=()=>{if(S.tx.length){S.tx.pop();save();render();toast("تم التراجع")}};
+$("credPay").onclick=()=>{let v=+$("credAmt").value,i=+$("credWhich").value;if(!v||!S.credits[i]){toast("دخل المبلغ أولاً");return}S.credits[i][1]=Math.max(0,S.credits[i][1]-v);$("credAmt").value="";save();render();toast("تنقص من كريدي "+S.credits[i][0]+": بقى "+fmt(S.credits[i][1])+" درهم")};
+$("credAdd").onclick=()=>{let n=$("credName").value.trim(),v=+$("credNewAmt").value;if(!n||!v){toast("دخل الاسم والمبلغ");return}S.credits.push([n,v]);$("credName").value="";$("credNewAmt").value="";save();render();toast("تزاد الكريدي: "+n)};
 $("resAdd").onclick=()=>{let v=+$("resAmt").value;if(!v)return;S.res[$("resWhich").value].amt+=v;$("resAmt").value="";save();render();toast("تزاد للاحتياطي")};
 $("budgetSave").onclick=()=>{S.cats.forEach((c,i)=>c[1]=+$("b"+i).value||0);save();render();toast("تحفظات الميزانية")};
 
