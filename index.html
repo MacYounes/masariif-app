@@ -33,7 +33,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}.toast{position:fix
 
 <div class="card hero">
 <div class="lbl" id="heroLbl">صرفتي اليوم</div>
-<div class="num" id="todayLeft">–</div><div class="big" id="diffLine"></div>
+<div class="num" id="todayLeft">–</div><div id="monthLine" style="color:#cfe3f5;font-size:.95rem;font-weight:600;margin-top:2px"></div><div id="diffLine" style="font-size:.95rem;font-weight:700;margin-top:2px"></div>
 
 
 </div>
@@ -119,6 +119,7 @@ function render(){
  let diff=incMonth-monthAll;
  $("diffLine").textContent=diff>=0?"باقي ليك من الدخل: "+fmt(diff)+" درهم":"فتي الدخل بـ: "+fmt(-diff)+" درهم";
  $("diffLine").style.color=diff>=0?"#37d99a":"#ff5f5f";
+ $("monthLine").textContent="مجموع مصاريف الشهر: "+fmt(monthAll)+" درهم";
  let totB=S.cats.reduce((a,c)=>a+c[1],0), totS=S.tx.filter(t=>t.type=="exp"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  let inc=S.tx.filter(t=>t.type=="inc"&&sameMonth(t.date)).reduce((a,t)=>a+t.amt,0);
  $("summary").textContent="الدخل هاد الشهر: "+fmt(inc)+" درهم • المصاريف: "+fmt(totS)+" درهم • الفرق: "+fmt(inc-totS)+" درهم";
